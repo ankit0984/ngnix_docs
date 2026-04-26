@@ -1,0 +1,78 @@
+---
+title: "Proxy Pass to a Local App"
+description: "Forward localhost traffic through Nginx to a local app running on port 3000."
+---
+
+# Proxy Pass to a Local App
+
+Out of the box, Nginx serves static HTML. For local app development, the common first step is to make Nginx receive browser traffic and forward it to your actual app.
+
+For this guide, the app runs at:
+
+```txt
+http://localhost:3000
+```
+
+Nginx receives traffic at:
+
+```txt
+http://localhost
+```
+
+## Basic reverse proxy
+
+Create a service config such as `C:\nginx\conf\sites\nextjs.conf`:
+
+```nginx
+server {
+    listen       80;
+    server_name  localhost;
+
+    location / {
+        proxy_pass         http://localhost:3000;
+        proxy_http_version 1.1;
+
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   Upgrade           $http_upgrade;
+        proxy_set_header   Connection        'upgrade';
+    }
+}
+```
+
+## What each directive does
+
+| Directive | Purpose |
+| --- | --- |
+| `proxy_pass` | Forwards requests to your app on port 3000. |
+| `proxy_http_version 1.1` | Supports WebSockets and keep-alive connections. |
+| `Host` | Passes the original host header to your app. |
+| `X-Real-IP` | Sends the direct client IP address. |
+| `X-Forwarded-For` | Appends the client IP to the proxy chain. |
+| `Upgrade` and `Connection` | Required for WebSocket upgrades, such as Socket.io. |
+
+## Route multiple services by path
+
+You can send different URL paths to different local services:
+
+```nginx
+location /api/ {
+    proxy_pass http://localhost:5000/;
+}
+
+location / {
+    proxy_pass http://localhost:3000;
+}
+```
+
+In this example:
+
+- `/api/*` goes to a backend service on port 5000
+- everything else goes to the frontend app on port 3000
+
+## Study notes
+
+- `proxy_pass` is the core reverse proxy directive.
+- The trailing slash in `proxy_pass http://localhost:5000/;` matters when forwarding path-based routes.
+- Keep proxy headers consistent across services so your app receives the expected host and client IP information.

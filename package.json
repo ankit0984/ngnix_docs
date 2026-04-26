@@ -1,0 +1,11 @@
+{
+  "name": "nginx-learning-docs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal Mintlify documentation for studying Nginx on Windows.",
+  "scripts": {
+    "dev": "npx mint dev --no-open",
+    "validate": "npx mint validate",
+    "links": "npx mint broken-links --check-anchors"
+  }
+}

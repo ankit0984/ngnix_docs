@@ -1,0 +1,90 @@
+---
+title: "Split Config Files"
+description: "Keep nginx.conf clean by moving each service into its own config file."
+---
+
+# Split Config Files
+
+Putting every service into one `nginx.conf` file gets hard to maintain. A cleaner setup is to keep the main config small and include one file per service.
+
+## Create a sites folder
+
+```txt
+C:\nginx\conf\sites\
+```
+
+Example service files:
+
+```txt
+C:\nginx\conf\sites\
+    nextjs.conf
+    backend.conf
+    admin.conf
+    ssl.conf
+```
+
+Each service file should contain a `server {}` block. It should not contain another `http {}` block.
+
+## Update nginx.conf
+
+Add this line inside the existing `http {}` block:
+
+```nginx
+include       sites/*.conf;
+```
+
+A minimal shape looks like this:
+
+```nginx
+#user  nobody;
+worker_processes  1;
+
+events {
+    worker_connections  1024;
+}
+
+http {
+    include       mime.types;
+    default_type  application/octet-stream;
+
+    sendfile        on;
+    keepalive_timeout  65;
+
+    include       sites/*.conf;
+}
+```
+
+## Avoid nested http blocks
+
+Do not paste a second `http {}` block inside the existing one:
+
+```nginx
+http {
+    # existing config
+
+    http {
+        include sites/*.conf;
+    }
+}
+```
+
+That causes this error:
+
+```txt
+nginx: [emerg] "http" directive is not allowed here
+```
+
+The fix is simple: remove the nested `http {}` wrapper and keep only the `include sites/*.conf;` line.
+
+## Test and reload
+
+```cmd
+nginx.exe -t
+nginx.exe -s reload
+```
+
+## Study notes
+
+- Main config: global settings and includes.
+- Service config: one `server {}` block per app or domain.
+- When config gets confusing, inspect the brace structure first.

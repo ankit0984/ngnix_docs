@@ -1,0 +1,51 @@
+---
+title: "Final Folder Structure"
+description: "A clean Nginx folder layout for local Windows development."
+---
+
+# Final Folder Structure
+
+This is the target structure for the local Windows setup:
+
+```txt
+C:\nginx\
+|
+|-- nginx.exe
+|
+|-- conf\
+|   |-- nginx.conf
+|   |-- mime.types
+|   |
+|   |-- keys\
+|   |   |-- localhost+1.pem
+|   |   `-- localhost+1-key.pem
+|   |
+|   `-- sites\
+|       |-- nextjs.conf
+|       `-- ssl.conf
+|
+|-- html\
+|   |-- index.html
+|   `-- 502.html
+|
+`-- logs\
+    |-- access.log
+    `-- error.log
+```
+
+## What belongs where
+
+| Path | Purpose |
+| --- | --- |
+| `nginx.exe` | Main Nginx executable. |
+| `conf\nginx.conf` | Main config file with global settings and includes. |
+| `conf\sites\` | One service config file per local app or domain. |
+| `conf\keys\` | Local SSL certificate and private key files. |
+| `html\502.html` | Custom fallback page when the upstream app is down. |
+| `logs\` | Access and error logs. |
+
+## Study notes
+
+- Keep `nginx.conf` boring and predictable.
+- Put service-specific behavior in `conf\sites\*.conf`.
+- Logs are often the fastest way to understand why a request failed.

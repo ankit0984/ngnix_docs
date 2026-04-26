@@ -1,0 +1,71 @@
+---
+title: "Cheatsheet"
+description: "Quick Nginx commands, SSL options, and local development reminders."
+---
+
+# Cheatsheet
+
+## Nginx commands on Windows
+
+Run from:
+
+```cmd
+cd C:\nginx
+```
+
+```cmd
+# Start
+start nginx.exe
+
+# Test config
+nginx.exe -t
+
+# Reload without downtime
+nginx.exe -s reload
+
+# Stop gracefully
+nginx.exe -s stop
+
+# Kill all Nginx processes
+taskkill /f /im nginx.exe
+
+# Check running processes
+tasklist /fi "imagename eq nginx.exe"
+```
+
+## Safe config workflow
+
+```cmd
+nginx.exe -t
+nginx.exe -s reload
+```
+
+If `nginx.exe -t` fails, do not reload yet. Fix the config first.
+
+## SSL options
+
+| Option | Best use case | Browser warning | Cost |
+| --- | --- | --- | --- |
+| Self-signed | Quick local test | Yes | Free |
+| mkcert | Local development | No | Free |
+| Let's Encrypt | Production with a real domain | No | Free |
+| Paid SSL | Enterprise or managed production | No | Paid |
+
+## Common fixes
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| `502 Bad Gateway` | App on port 3000 is down. | Start the app and reload the browser. |
+| `"http" directive is not allowed here` | Nested `http {}` block. | Keep only `include sites/*.conf;` inside the existing `http {}` block. |
+| Too many `nginx.exe` processes | Nginx was started multiple times. | Run `taskkill /f /im nginx.exe`, then start again. |
+| Browser HTTPS warning | Certificate is not trusted. | Use mkcert and run `mkcert -install`. |
+
+## Mintlify docs commands
+
+Run from this documentation folder:
+
+```powershell
+npm run dev
+npm run validate
+npm run links
+```

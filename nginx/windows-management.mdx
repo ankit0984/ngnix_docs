@@ -1,0 +1,73 @@
+---
+title: "Manage Nginx on Windows"
+description: "Start, stop, reload, test, and troubleshoot Nginx processes on Windows."
+---
+
+# Manage Nginx on Windows
+
+Most Linux tutorials use `systemctl`, but Windows does not manage Nginx that way. On Windows, you run commands directly through `nginx.exe`.
+
+Run these commands from your Nginx folder:
+
+```cmd
+cd C:\nginx
+```
+
+## Common commands
+
+```cmd
+# Start Nginx
+start nginx.exe
+
+# Test the config before reloading
+nginx.exe -t
+
+# Reload config without stopping the server
+nginx.exe -s reload
+
+# Stop Nginx gracefully
+nginx.exe -s stop
+
+# Force kill all Nginx processes
+taskkill /f /im nginx.exe
+```
+
+## Check running processes
+
+```cmd
+tasklist /fi "imagename eq nginx.exe"
+```
+
+A normal local setup usually shows two processes:
+
+| Process | Role |
+| --- | --- |
+| Master process | Reads config and manages workers. |
+| Worker process | Handles HTTP requests. |
+
+## Fix too many processes
+
+If you repeatedly run `start nginx.exe`, you can end up with extra stale processes. If `tasklist` shows more than expected, reset Nginx:
+
+```cmd
+taskkill /f /im nginx.exe
+start nginx.exe
+tasklist /fi "imagename eq nginx.exe"
+```
+
+## Good reload workflow
+
+Use this sequence whenever you edit config:
+
+```cmd
+nginx.exe -t
+nginx.exe -s reload
+```
+
+Only reload after the config test passes. If the test fails, read the error message, fix the config, and test again.
+
+## Study notes
+
+- `nginx.exe -t` is your safety check.
+- `nginx.exe -s reload` applies config changes without a full restart.
+- `taskkill /f /im nginx.exe` is useful when local processes get messy.

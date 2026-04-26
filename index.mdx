@@ -1,0 +1,42 @@
+---
+title: "Nginx Learning Path"
+description: "A study guide for learning Nginx on Windows, from local proxying to trusted HTTPS."
+---
+
+# Nginx Learning Path
+
+Use these docs as your personal study notebook for Nginx. The current lessons focus on running Nginx on Windows, reverse proxying a local app, splitting configuration files, handling upstream errors, and enabling local HTTPS with mkcert.
+
+## What you will build
+
+By the end of this path, `https://localhost` will proxy to an app running on `http://localhost:3000` with:
+
+- a clean Nginx folder structure
+- one config file per service
+- a friendly custom 502 page
+- trusted local HTTPS without browser warnings
+- quick commands for starting, testing, reloading, and stopping Nginx
+
+## Study order
+
+1. [Proxy Pass to a Local App](/nginx/proxy-pass)
+2. [Manage Nginx on Windows](/nginx/windows-management)
+3. [Handle 502 Errors](/nginx/error-pages)
+4. [Split Config Files](/nginx/split-configs)
+5. [Local HTTPS with mkcert](/nginx/https-mkcert)
+6. [Final Folder Structure](/nginx/folder-structure)
+7. [Cheatsheet](/nginx/cheatsheet)
+
+## Where to write your notes
+
+Add your own notes directly inside the lesson pages, or create new `.mdx` files under the `nginx/` folder. When you create a new page, add it to `docs.json` so it appears in the Mintlify sidebar.
+
+Good future topics:
+
+- production Nginx on Linux
+- Let's Encrypt with Certbot
+- serving static files
+- gzip and Brotli compression
+- caching headers
+- rate limiting
+- load balancing

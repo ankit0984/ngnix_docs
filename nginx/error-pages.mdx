@@ -1,0 +1,69 @@
+---
+title: "Handle 502 Errors"
+description: "Show a cleaner page when the upstream app behind Nginx is down."
+---
+
+# Handle 502 Errors
+
+When your app on `localhost:3000` is not running, Nginx returns a default `502 Bad Gateway` page. That is technically correct, but not friendly.
+
+You can tell Nginx to intercept upstream errors and serve your own static page.
+
+## Add timeout and error handling
+
+Inside your proxy `location /` block:
+
+```nginx
+location / {
+    proxy_pass              http://localhost:3000;
+    proxy_http_version      1.1;
+
+    proxy_connect_timeout   5s;
+    proxy_read_timeout      10s;
+    proxy_intercept_errors  on;
+
+    proxy_set_header        Host              $host;
+    proxy_set_header        X-Real-IP         $remote_addr;
+    proxy_set_header        X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header        Upgrade           $http_upgrade;
+    proxy_set_header        Connection        'upgrade';
+}
+
+error_page 502 /502.html;
+
+location = /502.html {
+    root   html;
+    internal;
+}
+```
+
+## Create the custom page
+
+Create `C:\nginx\html\502.html`:
+
+```html
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Service Unavailable</title>
+  </head>
+  <body>
+    <h1>App is not running</h1>
+    <p>The backend service on port 3000 is currently down.</p>
+  </body>
+</html>
+```
+
+## Error code reference
+
+| Code | Meaning |
+| --- | --- |
+| `502 Bad Gateway` | The app on port 3000 is not running or cannot be reached. |
+| `503 Service Unavailable` | The app is running but refusing service. |
+| `504 Gateway Timeout` | The app is running but not responding in time. |
+
+## Study notes
+
+- `proxy_intercept_errors on;` lets Nginx replace upstream error responses.
+- `internal;` prevents users from directly browsing to `/502.html`.
+- Keep timeout values short in local development so failures are obvious.
